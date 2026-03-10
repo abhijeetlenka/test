@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lenka's Maths Vault</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0d0d14; --surface: #16161f; --surface2: #1e1e2a;
+    --border: #2c2c3e; --accent: #f7c948; --accent2: #ff6b35;
+    --accent3: #4ecdc4; --text: #f0f0f5; --muted: #7a7a9a;
+  }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system,'Segoe UI',system-ui,sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image: linear-gradient(rgba(247,201,72,0.04) 1px,transparent 1px), linear-gradient(90deg,rgba(247,201,72,0.04) 1px,transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* HEADER */
+  header { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:1rem 2rem; background:rgba(13,13,20,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+  .logo { display:flex; align-items:center; gap:10px; }
+  .logo-box { width:38px; height:38px; background:var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(247,201,72,.5)} 50%{box-shadow:0 0 0 8px rgba(247,201,72,0)} }
+  .logo-name { font-size:.95rem; font-weight:800; letter-spacing:-.02em; }
+  .logo-name span { color:var(--accent); }
+  .logo-by { font-size:.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  .cta-btn { background:var(--accent); color:#000; border:none; border-radius:8px; padding:.5rem 1rem; font-weight:800; font-size:.82rem; cursor:pointer; transition:.2s; }
+  .cta-btn:hover { background:#ffd966; transform:translateY(-1px); }
+
+  /* HERO */
+  .hero { position:relative; z-index:5; text-align:center; padding:4rem 1.5rem 2.5rem; }
+  .badge { display:inline-flex; align-items:center; gap:6px; background:rgba(247,201,72,.1); border:1px solid rgba(247,201,72,.3); color:var(--accent); padding:.32rem .85rem; border-radius:100px; font-size:.76rem; font-weight:700; letter-spacing:.04em; margin-bottom:1.3rem; }
+  .hero h1 { font-size:clamp(2rem,5.5vw,3.8rem); font-weight:900; line-height:1.08; letter-spacing:-.03em; margin-bottom:1rem; }
+  .hero h1 em { font-style:normal; color:var(--accent); border-bottom:4px solid var(--accent); }
+  .hero p { color:var(--muted); font-size:1rem; max-width:500px; margin:0 auto 2.5rem; line-height:1.7; }
+
+  /* SEARCH */
+  .search-wrap { position:relative; z-index:5; max-width:620px; margin:0 auto 1.2rem; }
+  .s-icon { position:absolute; left:.9rem; top:50%; transform:translateY(-50%); pointer-events:none; }
+  .s-input { width:100%; background:var(--surface); border:2px solid var(--border); border-radius:14px; padding:.9rem 7rem .9rem 2.7rem; font-size:.95rem; color:var(--text); font-family:inherit; outline:none; transition:.2s; }
+  .s-input::placeholder { color:var(--muted); }
+  .s-input:focus { border-color:var(--accent); box-shadow:0 0 0 4px rgba(247,201,72,.1); }
+  .s-btn { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:var(--accent); color:#000; border:none; border-radius:10px; padding:.5rem 1rem; font-weight:800; font-size:.82rem; cursor:pointer; font-family:inherit; }
+  .s-btn:hover { background:#ffd966; }
+
+  /* PILLS */
+  .pills { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; max-width:620px; margin:0 auto 2.5rem; position:relative; z-index:5; }
+  .pill { background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:.28rem .8rem; border-radius:100px; font-size:.76rem; font-weight:600; cursor:pointer; transition:.2s; }
+  .pill:hover { border-color:var(--accent); color:var(--accent); background:rgba(247,201,72,.05); }
+
+  /* STATS */
+  .stats { display:flex; justify-content:center; gap:2.5rem; flex-wrap:wrap; margin-bottom:2.5rem; position:relative; z-index:5; }
+  .stat-num { display:block; font-size:1.5rem; font-weight:900; color:var(--accent); }
+  .stat-lbl { font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+
+  /* LOADING */
+  .loading { display:none; text-align:center; padding:2.5rem; position:relative; z-index:5; }
+  .loading.on { display:block; }
+  .dots { display:flex; justify-content:center; gap:8px; margin-bottom:.8rem; }
+  .dot { width:9px; height:9px; background:var(--accent); border-radius:50%; animation:bounce 1.2s ease-in-out infinite; }
+  .dot:nth-child(2){animation-delay:.2s} .dot:nth-child(3){animation-delay:.4s}
+  @keyframes bounce { 0%,80%,100%{transform:scale(.5);opacity:.4} 40%{transform:scale(1);opacity:1} }
+  .loading p { color:var(--muted); font-size:.88rem; }
+  .loading p b { color:var(--accent); }
+
+  /* EMPTY */
+  .empty { display:none; text-align:center; padding:3rem; position:relative; z-index:5; }
+  .empty.on { display:block; }
+  .empty h3 { font-size:1.05rem; margin-bottom:.4rem; }
+  .empty p { color:var(--muted); font-size:.85rem; }
+
+  /* SECTION */
+  .sec { max-width:1100px; margin:0 auto; padding:0 1.5rem 2rem; position:relative; z-index:5; }
+  .sec-lbl { font-size:.66rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.12em; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; }
+  .sec-lbl .cnt { color:var(--accent); font-size:.76rem; }
+
+  /* GRID */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
+
+  /* CARD */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.3rem; transition:.2s; animation:cardIn .35s ease both; position:relative; overflow:hidden; }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:16px 16px 0 0; }
+  .card:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  @keyframes cardIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  .trig::before    { background:linear-gradient(90deg,#f7c948,#ff6b35); }
+  .algebra::before { background:linear-gradient(90deg,#4ecdc4,#44a08d); }
+  .calculus::before{ background:linear-gradient(90deg,#a8edea,#c2e9fb); }
+  .geometry::before{ background:linear-gradient(90deg,#ff9a9e,#fecfef); }
+  .coord::before   { background:linear-gradient(90deg,#a1c4fd,#c2e9fb); }
+  .stats::before   { background:linear-gradient(90deg,#fddb92,#d1fdff); }
+
+  .c-tag { display:inline-flex; align-items:center; gap:4px; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; padding:.18rem .52rem; border-radius:5px; margin-bottom:.65rem; }
+  .trig .c-tag    { background:rgba(247,201,72,.15); color:#f7c948; }
+  .algebra .c-tag { background:rgba(78,205,196,.15); color:#4ecdc4; }
+  .calculus .c-tag{ background:rgba(168,237,234,.15); color:#a8edea; }
+  .geometry .c-tag{ background:rgba(255,154,158,.15); color:#ff9a9e; }
+  .coord .c-tag   { background:rgba(161,196,253,.15); color:#a1c4fd; }
+  .stats .c-tag   { background:rgba(253,219,146,.15); color:#fddb92; }
+
+  .c-title { font-size:.97rem; font-weight:800; margin-bottom:.38rem; line-height:1.3; }
+  .c-desc  { font-size:.8rem; color:var(--muted); line-height:1.6; margin-bottom:.8rem; }
+  .c-formula { background:var(--surface2); border:1px solid var(--border); border-radius:9px; padding:.65rem .85rem; font-family:'Courier New',monospace; font-size:.82rem; color:var(--accent); line-height:1.7; margin-bottom:.8rem; white-space:pre-wrap; word-break:break-word; }
+  .c-tip { background:rgba(255,107,53,.07); border:1px solid rgba(255,107,53,.2); border-radius:7px; padding:.5rem .75rem; font-size:.76rem; color:#ffb49a; line-height:1.55; display:flex; gap:7px; margin-bottom:.8rem; }
+  .c-foot { display:flex; align-items:center; justify-content:space-between; padding-top:.7rem; border-top:1px solid var(--border); }
+  .c-level { font-size:.7rem; color:var(--muted); }
+  .c-share { background:transparent; border:1px solid var(--border); color:var(--muted); padding:.26rem .6rem; border-radius:5px; font-size:.7rem; cursor:pointer; font-family:inherit; transition:.2s; }
+  .c-share:hover { border-color:var(--accent3); color:var(--accent3); }
+
+  /* BUY BANNER */
+  .buy-wrap { max-width:880px; margin:0 auto 3.5rem; padding:0 1.5rem; position:relative; z-index:5; }
+  .buy-card { background:linear-gradient(135deg,#1a1a10,#1c1408); border:1px solid rgba(247,201,72,.3); border-radius:20px; padding:1.8rem 2rem; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; flex-wrap:wrap; position:relative; overflow:hidden; }
+  .buy-card::after { content:'🔐'; position:absolute; right:0; top:50%; transform:translateY(-50%); font-size:6rem; opacity:.05; pointer-events:none; }
+  .buy-info h2 { font-size:1.15rem; font-weight:900; color:var(--accent); margin-bottom:.35rem; }
+  .buy-info p  { font-size:.82rem; color:var(--muted); line-height:1.6; max-width:380px; }
+  .buy-info p strong { color:var(--text); }
+  .buy-action { display:flex; flex-direction:column; align-items:center; gap:8px; flex-shrink:0; }
+  .price { display:flex; align-items:baseline; gap:6px; }
+  .p-old { color:var(--muted); text-decoration:line-through; font-size:.85rem; }
+  .p-new { font-size:1.7rem; font-weight:900; color:var(--accent); }
+  .buy-btn { background:var(--accent); color:#000; border:none; border-radius:11px; padding:.75rem 1.8rem; font-weight:800; font-size:.9rem; cursor:pointer; font-family:inherit; transition:.2s; white-space:nowrap; }
+  .buy-btn:hover { background:#ffd966; transform:translateY(-2px); box-shadow:0 8px 24px rgba(247,201,72,.3); }
+  .buy-note { font-size:.65rem; color:var(--muted); }
+
+  footer { border-top:1px solid var(--border); padding:1.3rem; text-align:center; font-size:.75rem; color:var(--muted); position:relative; z-index:5; }
+  footer a { color:var(--accent); text-decoration:none; }
+
+  .toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(80px); background:var(--surface2); border:1px solid var(--accent); color:var(--text); padding:.65rem 1.4rem; border-radius:100px; font-size:.82rem; font-weight:700; z-index:999; transition:transform .3s; white-space:nowrap; }
+  .toast.on { transform:translateX(-50%) translateY(0); }
+
+  @media(max-width:580px){
+    header{padding:.9rem 1rem}
+    .hero{padding:2.5rem 1rem 2rem}
+    .s-input{padding:.85rem 6rem .85rem 2.5rem;font-size:.88rem}
+    .buy-card{flex-direction:column;text-align:center}
+    .buy-info p{max-width:100%}
+    .stats{gap:1.5rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-box">🔐</div>
+    <div>
+      <div class="logo-name"><span>Lenka's</span> Maths Vault</div>
+      <div class="logo-by">by Learn From Lenka · NIT Bhopal</div>
+    </div>
+  </div>
+  <button class="cta-btn" onclick="document.getElementById('buy').scrollIntoView({behavior:'smooth'})">Full Vault ₹199 →</button>
+</header>
+
+<div class="hero">
+  <div class="badge">✨ 150K+ Students Already Learning</div>
+  <h1>Every Formula.<br>Every <em>Trick.</em><br>One Place.</h1>
+  <p>Search any maths topic and get Lenka Sir's shortcut tricks, formulas, and IIT-level insights — instantly.</p>
+</div>
+
+<div class="search-wrap">
+  <span class="s-icon">🔍</span>
+  <input id="q" class="s-input" type="text" placeholder="Try: Quadratic, sin cos, Integration, Limits…" />
+  <button class="s-btn" onclick="doSearch()">Search ⚡</button>
+</div>
+
+<div class="pills">
+  <span class="pill" onclick="qs('Trigonometry')">📐 Trigonometry</span>
+  <span class="pill" onclick="qs('Quadratic')">🔢 Quadratic</span>
+  <span class="pill" onclick="qs('Integration')">∫ Integration</span>
+  <span class="pill" onclick="qs('Differentiation')">d/dx Differentiation</span>
+  <span class="pill" onclick="qs('Coordinate geometry')">📊 Coordinate</span>
+  <span class="pill" onclick="qs('Probability')">🎲 Probability</span>
+  <span class="pill" onclick="qs('AP GP series')">∑ Series</span>
+  <span class="pill" onclick="qs('Area volume')">📏 Mensuration</span>
+</div>
+
+<div class="stats">
+  <div><span class="stat-num">200+</span><span class="stat-lbl">Formulas</span></div>
+  <div><span class="stat-num">15+</span><span class="stat-lbl">Topics</span></div>
+  <div><span class="stat-num">8→IIT</span><span class="stat-lbl">All Levels</span></div>
+  <div><span class="stat-num">Free</span><span class="stat-lbl">Always</span></div>
+</div>
+
+<div class="loading" id="loading">
+  <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <p>Lenka Sir is thinking… <b>🧠</b></p>
+</div>
+
+<div class="empty" id="empty">
+  <div style="font-size:2.5rem;margin-bottom:.6rem">🤔</div>
+  <h3>Hmm, couldn't find that one</h3>
+  <p>Try "sin cos", "limits", "binomial" or "probability"</p>
+</div>
+
+<div class="sec" id="resWrap" style="display:none">
+  <div class="sec-lbl">Results for "<span id="qLbl"></span>" <span class="cnt" id="qCnt"></span></div>
+  <div class="grid" id="resGrid"></div>
+</div>
+
+<div class="sec" id="defWrap">
+  <div class="sec-lbl">🔥 Popular Topics</div>
+  <div class="grid" id="defGrid"></div>
+</div>
+
+<div class="buy-wrap" id="buy">
+  <div class="buy-card">
+    <div class="buy-info">
+      <h2>🔐 Unlock the Full Vault</h2>
+      <p>You're seeing a preview. The Full Vault has <strong>200+ formulas, IIT tricks, printable cheat sheets,</strong> and Lenka Sir's personal shortcut notes — yours forever.</p>
+    </div>
+    <div class="buy-action">
+      <div class="price"><span class="p-old">₹499</span><span class="p-new">₹199</span></div>
+      <button class="buy-btn" onclick="alert('Razorpay checkout goes here! 🎉')">Get Full Vault Now →</button>
+      <span class="buy-note">One-time · Instant PDF download</span>
+    </div>
+  </div>
+</div>
+
+<footer>Made with ❤️ by <a href="#">The Collab Crew</a> for <a href="#">Learn From Lenka</a> · 150K+ students can't be wrong 🚀</footer>
+
+<div class="toast" id="toast">✅ Copied! Share with your friends</div>
+
+<script>
+var DATA = [
+  { cat:'trig', title:'Pythagorean Identities',
+    desc:'The holy trinity of trig. Master these 3 and 60% of trig problems become easy.',
+    formula:'sin\u00b2\u03b8 + cos\u00b2\u03b8 = 1\n1 + tan\u00b2\u03b8 = sec\u00b2\u03b8\n1 + cot\u00b2\u03b8 = cosec\u00b2\u03b8',
+    tip:'Remember just the first one. The other two come by dividing by sin\u00b2\u03b8 or cos\u00b2\u03b8!',
+    level:'Class 10\u201312', kw:'trig sin cos tan identity pythagorean theta' },
+
+  { cat:'algebra', title:'Quadratic Formula',
+    desc:"When factoring fails, this never does. Works for every quadratic equation.",
+    formula:'x = (-b \u00b1 \u221a(b\u00b2 - 4ac)) / 2a\nfor ax\u00b2 + bx + c = 0\n\nDiscriminant D = b\u00b2 - 4ac',
+    tip:'Check D first. D > 0 \u2192 2 real roots, D = 0 \u2192 equal roots, D < 0 \u2192 no real roots!',
+    level:'Class 9\u201312', kw:'quadratic algebra roots equation discriminant formula' },
+
+  { cat:'calculus', title:'Basic Differentiation Rules',
+    desc:"5 rules that cover 90% of all differentiation problems you'll ever face.",
+    formula:'d/dx(x\u207f) = nx\u207f\u207b\u00b9\nd/dx(sin x) = cos x\nd/dx(cos x) = -sin x\nd/dx(e\u02e3) = e\u02e3\nd/dx(ln x) = 1/x',
+    tip:"Think of d/dx as 'reduce power by 1, bring it to front.' That's the power rule!",
+    level:'Class 12 / IIT', kw:'differentiation derivative calculus dx chain rule power' },
+
+  { cat:'trig', title:'Double Angle Formulas',
+    desc:'Converts double angles to single \u2014 critical for integration and simplification.',
+    formula:'sin 2\u03b8 = 2 sin\u03b8 cos\u03b8\ncos 2\u03b8 = cos\u00b2\u03b8 \u2212 sin\u00b2\u03b8\n       = 1 \u2212 2sin\u00b2\u03b8\n       = 2cos\u00b2\u03b8 \u2212 1\ntan 2\u03b8 = 2tan\u03b8 / (1 \u2212 tan\u00b2\u03b8)',
+    tip:'cos 2\u03b8 has 3 forms. Use 1\u22122sin\u00b2\u03b8 when integrating sin\u00b2, and 2cos\u00b2\u03b8\u22121 for cos\u00b2.',
+    level:'Class 11\u201312', kw:'double angle trig sin cos tan formula' },
+
+  { cat:'coord', title:'Distance & Section Formula',
+    desc:'Foundation of coordinate geometry. Every problem starts with these two.',
+    formula:'Distance = \u221a[(x\u2082\u2212x\u2081)\u00b2 + (y\u2082\u2212y\u2081)\u00b2]\n\nSection (m:n):\n  x = (mx\u2082+nx\u2081)/(m+n)\n  y = (my\u2082+ny\u2081)/(m+n)',
+    tip:'For midpoint put m = n = 1 in section formula. No separate formula needed!',
+    level:'Class 10\u201312', kw:'distance coordinate section midpoint geometry point' },
+
+  { cat:'calculus', title:'Standard Integration Formulas',
+    desc:'Must-memorise integrals. These appear in 80% of JEE integration questions.',
+    formula:'\u222bx\u207f dx = x\u207f\u207a\u00b9/(n+1) + C\n\u222bsin x dx = \u2212cos x + C\n\u222bcos x dx = sin x + C\n\u222be\u02e3 dx = e\u02e3 + C\n\u222b(1/x) dx = ln|x| + C',
+    tip:'Integration is reverse differentiation. d/dx(cos x) = \u2212sin x, so \u222bsin x = \u2212cos x!',
+    level:'Class 12 / IIT', kw:'integration integral calculus sin cos ex formula' },
+
+  { cat:'algebra', title:'AP & GP Formulas',
+    desc:"Sequences and series \u2014 class 11 favourite and JEE regular. Know these cold.",
+    formula:'AP:  a\u2099 = a + (n\u22121)d\nSum = n/2 \u00d7 (2a + (n\u22121)d)\n\nGP:  a\u2099 = ar\u207f\u207b\u00b9\nSum = a(r\u207f\u22121) / (r\u22121)',
+    tip:'3 terms in AP \u2192 use a\u2212d, a, a+d. In GP \u2192 use a/r, a, ar. Makes products easy!',
+    level:'Class 11\u201312', kw:'AP GP sequence series arithmetic geometric progression sum' },
+
+  { cat:'geometry', title:'Area & Volume Formulas',
+    desc:'All major 2D and 3D shapes \u2014 covers class 9\u201312 mensuration completely.',
+    formula:'Circle:   \u03c0r\u00b2  |  Perimeter: 2\u03c0r\nTriangle: \u00bd \u00d7 base \u00d7 height\nSphere:   (4/3)\u03c0r\u00b3\nCone:     (1/3)\u03c0r\u00b2h\nCylinder: \u03c0r\u00b2h',
+    tip:'Cone = \u2153 of Cylinder. Hemisphere = \u2154 of Sphere. Remember the full shape, then divide!',
+    level:'Class 9\u201312', kw:'area volume mensuration circle sphere cone cylinder geometry' },
+
+  { cat:'algebra', title:'Binomial Theorem',
+    desc:'Expands (a+b)\u207f quickly. Essential for JEE and class 11 algebra.',
+    formula:'(a+b)\u207f = \u03a3 \u207fC\u1d63 a\u207f\u207b\u02b3 b\u02b3  (r = 0 to n)\n\nGeneral Term:\nT\u1d63\u208a\u2081 = \u207fC\u1d63 a\u207f\u207b\u02b3 b\u02b3',
+    tip:'To find the greatest term, set T\u1d63\u208a\u2081/T\u1d63 \u2265 1 and solve for r. Always works!',
+    level:'Class 11\u201312 / IIT', kw:'binomial theorem expansion combination ncr series' },
+
+  { cat:'stats', title:'Probability Basics',
+    desc:'Core probability rules \u2014 the base of all probability problems in board exams.',
+    formula:'P(A) = Favourable / Total outcomes\nP(A\u222aB) = P(A)+P(B)\u2212P(A\u2229B)\nP(A|B) = P(A\u2229B) / P(B)\nP(A\u1d9c) = 1 \u2212 P(A)',
+    tip:'Always draw a Venn diagram for union/intersection. Errors drop to zero!',
+    level:'Class 10\u201312', kw:'probability statistics chance event conditional venn bayes' },
+
+  { cat:'coord', title:'Equation of a Line',
+    desc:'Four forms of a line \u2014 know which one to use for which given info.',
+    formula:'Slope-intercept: y = mx + c\nPoint-slope:     y\u2212y\u2081 = m(x\u2212x\u2081)\nTwo-point:\n  (y\u2212y\u2081)/(y\u2082\u2212y\u2081) = (x\u2212x\u2081)/(x\u2082\u2212x\u2081)\nGeneral:         ax + by + c = 0',
+    tip:'Given 2 points? Two-point form. Given slope + point? Point-slope. Match the info!',
+    level:'Class 10\u201312', kw:'line slope equation coordinate linear graph' },
+
+  { cat:'calculus', title:'Limits \u2014 Key Formulas',
+    desc:'The most tested limits in JEE and board exams. Memorise as reflexes.',
+    formula:'lim(x\u21920) sinx/x = 1\nlim(x\u21920) tanx/x = 1\nlim(x\u21920) (1+x)^(1/x) = e\nlim(x\u2192\u221e) (1+1/x)^x = e\nlim(x\u2192a) (x\u207f\u2212a\u207f)/(x\u2212a) = na\u207f\u207b\u00b9',
+    tip:'sinx/x = 1 only when x\u21920 AND x is in radians. Always check radians vs degrees!',
+    level:'Class 11\u201312 / IIT', kw:'limits calculus sinx lim continuity' }
+];
+
+var TAG = { trig:'📐 Trig', algebra:'🔢 Algebra', calculus:'∫ Calculus', geometry:'📏 Geometry', coord:'📊 Coord', stats:'🎲 Stats' };
+
+function makeCard(d, i) {
+  var el = document.createElement('div');
+  el.className = 'card ' + d.cat;
+  el.style.animationDelay = (i * 0.06) + 's';
+  el.innerHTML =
+    '<div class="c-tag">' + TAG[d.cat] + '</div>' +
+    '<div class="c-title">' + d.title + '</div>' +
+    '<div class="c-desc">' + d.desc + '</div>' +
+    '<div class="c-formula">' + d.formula + '</div>' +
+    '<div class="c-tip"><span>💡</span><span><b>Lenka Sir\'s Trick:</b> ' + d.tip + '</span></div>' +
+    '<div class="c-foot">' +
+      '<span class="c-level">📚 ' + d.level + '</span>' +
+      '<button class="c-share" onclick="shareCard(event,\'' + d.title.replace(/'/g,"\\'") + '\')">🔗 Share</button>' +
+    '</div>';
+  return el;
+}
+
+// Default 6 cards
+var dg = document.getElementById('defGrid');
+for (var i = 0; i < 6; i++) dg.appendChild(makeCard(DATA[i], i));
+
+// Search
+function doSearch() {
+  var q = document.getElementById('q').value.trim().toLowerCase();
+  if (!q) return;
+  run(q);
+}
+function qs(t) { document.getElementById('q').value = t; run(t.toLowerCase()); }
+document.getElementById('q').addEventListener('keydown', function(e){ if(e.key==='Enter') doSearch(); });
+
+function run(q) {
+  document.getElementById('defWrap').style.display = 'none';
+  document.getElementById('resWrap').style.display = 'none';
+  document.getElementById('empty').classList.remove('on');
+  document.getElementById('loading').classList.add('on');
+
+  setTimeout(function() {
+    document.getElementById('loading').classList.remove('on');
+    var words = q.split(/\s+/).filter(function(w){ return w.length > 1; });
+    var hits = DATA.filter(function(d){
+      var hay = (d.title + d.desc + d.formula + d.tip + d.kw).toLowerCase();
+      return words.some(function(w){ return hay.indexOf(w) !== -1; });
+    });
+
+    if (!hits.length) { document.getElementById('empty').classList.add('on'); return; }
+
+    document.getElementById('qLbl').textContent = q;
+    document.getElementById('qCnt').textContent = hits.length + ' result' + (hits.length !== 1 ? 's' : '');
+    var rg = document.getElementById('resGrid');
+    rg.innerHTML = '';
+    for (var i = 0; i < hits.length; i++) rg.appendChild(makeCard(hits[i], i));
+    document.getElementById('resWrap').style.display = 'block';
+  }, 800);
+}
+
+function shareCard(e, title) {
+  e.stopPropagation();
+  var txt = 'Found "' + title + '" on Lenka\'s Maths Vault!\nFree formula finder by Learn From Lenka.\nthecollabcrew.in';
+  navigator.clipboard && navigator.clipboard.writeText(txt).catch(function(){});
+  var t = document.getElementById('toast');
+  t.classList.add('on');
+  setTimeout(function(){ t.classList.remove('on'); }, 2500);
+}
+</script>
+</body>
+</html>
